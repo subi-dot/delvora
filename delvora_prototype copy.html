@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delvora — Sanity Through Automation</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4AF37;
+    --gold-light: #F0D060;
+    --gold-dark: #A88A1A;
+    --indigo: #3B2D8F;
+    --indigo-light: #5040B0;
+    --indigo-dark: #251C6B;
+    --deep-purple: #1A0F4F;
+    --deep-purple-dark: #0D0826;
+    --white: #FFFFFF;
+    --off-white: #F4F3FF;
+    --gray: #8B8BAA;
+    --gray-light: #E8E6FF;
+    --card-bg: rgba(59,45,143,0.18);
+    --card-border: rgba(212,175,55,0.18);
+    --success: #22C55E;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; background:var(--deep-purple-dark); color:var(--white); overflow-x:hidden; }
+  h1,h2,h3,h4,h5 { font-family:'Montserrat',sans-serif; }
+
+  /* ── NAV ── */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    background:rgba(13,8,38,0.92); backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(212,175,55,0.15);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 40px; height:64px;
+  }
+  .nav-logo { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .nav-logo-img { width:40px; height:40px; object-fit:contain; }
+  .nav-logo-text { font-family:'Montserrat',sans-serif; font-weight:800; font-size:18px; color:var(--white); }
+  .nav-logo-text span { color:var(--gold); }
+  .nav-links { display:flex; gap:4px; }
+  .nav-link {
+    padding:8px 14px; border-radius:8px; cursor:pointer;
+    font-size:13px; font-weight:500; color:var(--gray);
+    transition:all .2s; border:none; background:none; font-family:'Inter',sans-serif;
+  }
+  .nav-link:hover { color:var(--white); background:rgba(255,255,255,0.06); }
+  .nav-link.active { color:var(--gold); background:rgba(212,175,55,0.1); }
+  .nav-ctas { display:flex; gap:10px; align-items:center; }
+  .btn-ghost { padding:8px 18px; border-radius:8px; border:1px solid rgba(212,175,55,0.35); color:var(--gold); font-size:13px; font-weight:600; cursor:pointer; background:none; font-family:'Montserrat',sans-serif; transition:all .2s; }
+  .btn-ghost:hover { background:rgba(212,175,55,0.1); }
+  .btn-primary { padding:8px 20px; border-radius:8px; border:none; background:linear-gradient(135deg,var(--gold),var(--gold-dark)); color:var(--deep-purple-dark); font-size:13px; font-weight:700; cursor:pointer; font-family:'Montserrat',sans-serif; transition:all .2s; }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 4px 20px rgba(212,175,55,0.4); }
+
+  /* ── TICKER ── */
+  .ticker-bar {
+    position:fixed; top:64px; left:0; right:0; z-index:999;
+    background:linear-gradient(90deg,var(--indigo-dark),var(--indigo));
+    border-bottom:1px solid rgba(212,175,55,0.2);
+    height:36px; display:flex; align-items:center; overflow:hidden;
+  }
+  .ticker-label {
+    flex-shrink:0; padding:0 16px; background:var(--gold); color:var(--deep-purple-dark);
+    font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; letter-spacing:1px;
+    height:100%; display:flex; align-items:center; text-transform:uppercase;
+  }
+  .ticker-track { display:flex; gap:0; animation:tickerScroll 30s linear infinite; white-space:nowrap; }
+  .ticker-item { padding:0 32px; font-size:12px; font-weight:500; color:rgba(255,255,255,0.85); }
+  .ticker-item span { color:var(--gold); margin-right:6px; }
+  @keyframes tickerScroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* ── PAGES ── */
+  .page { display:none; padding-top:100px; min-height:100vh; }
+  .page.active { display:block; }
+
+  /* ── HOME PAGE ── */
+  .hero {
+    min-height:90vh; display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden; padding:60px 40px;
+    background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(59,45,143,0.5) 0%,transparent 70%);
+  }
+  .hero-bg-grid {
+    position:absolute; inset:0; z-index:0;
+    background-image:linear-gradient(rgba(212,175,55,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,0.04) 1px,transparent 1px);
+    background-size:48px 48px;
+  }
+  .hero-glow {
+    position:absolute; top:-100px; left:50%; transform:translateX(-50%);
+    width:700px; height:700px; border-radius:50%;
+    background:radial-gradient(circle,rgba(59,45,143,0.4) 0%,transparent 70%);
+    z-index:0;
+  }
+  .hero-content { position:relative; z-index:1; text-align:center; max-width:820px; }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.3);
+    border-radius:100px; padding:6px 16px; margin-bottom:28px;
+    font-size:12px; font-weight:600; color:var(--gold); letter-spacing:.5px;
+  }
+  .hero-badge-dot { width:6px; height:6px; border-radius:50%; background:var(--gold); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .hero h1 { font-size:clamp(38px,6vw,72px); font-weight:900; line-height:1.05; margin-bottom:22px; }
+  .hero h1 .line1 { display:block; color:var(--white); }
+  .hero h1 .line2 { display:block; background:linear-gradient(90deg,var(--gold),var(--gold-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero p { font-size:18px; color:rgba(255,255,255,0.65); max-width:600px; margin:0 auto 36px; line-height:1.7; }
+  .hero-ctas { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn-hero-primary {
+    padding:16px 32px; border-radius:12px; background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+    color:var(--deep-purple-dark); font-family:'Montserrat',sans-serif; font-weight:800; font-size:15px;
+    border:none; cursor:pointer; transition:all .25s; box-shadow:0 4px 30px rgba(212,175,55,0.35);
+  }
+  .btn-hero-primary:hover { transform:translateY(-2px); box-shadow:0 8px 40px rgba(212,175,55,0.5); }
+  .btn-hero-secondary {
+    padding:16px 32px; border-radius:12px; background:rgba(59,45,143,0.3);
+    border:1px solid rgba(212,175,55,0.3); color:var(--white);
+    font-family:'Montserrat',sans-serif; font-weight:700; font-size:15px;
+    cursor:pointer; transition:all .25s;
+  }
+  .btn-hero-secondary:hover { background:rgba(59,45,143,0.5); border-color:var(--gold); }
+
+  /* Transition Comparison */
+  .transition-section { padding:80px 40px; max-width:1100px; margin:0 auto; }
+  .transition-section h2 { font-size:36px; font-weight:800; text-align:center; margin-bottom:16px; }
+  .transition-section .sub { text-align:center; color:var(--gray); margin-bottom:56px; font-size:16px; }
+  .compare-grid { display:grid; grid-template-columns:1fr auto 1fr; gap:24px; align-items:center; }
+  .compare-card {
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:20px; padding:32px;
+  }
+  .compare-card.before { border-color:rgba(239,68,68,0.3); }
+  .compare-card.after { border-color:rgba(212,175,55,0.4); }
+  .compare-tag { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:20px; }
+  .compare-tag.red { color:var(--danger); }
+  .compare-tag.gold { color:var(--gold); }
+  .compare-item { display:flex; align-items:flex-start; gap:10px; margin-bottom:14px; font-size:14px; line-height:1.5; }
+  .compare-item .dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+  .dot-red { background:var(--danger); }
+  .dot-gold { background:var(--gold); }
+  .compare-arrow { font-size:36px; color:var(--gold); text-align:center; }
+
+  /* Stats row */
+  .stats-row { display:flex; justify-content:center; gap:0; margin:60px auto; max-width:900px; border:1px solid var(--card-border); border-radius:20px; overflow:hidden; background:var(--card-bg); }
+  .stat-item { flex:1; padding:32px 24px; text-align:center; border-right:1px solid var(--card-border); }
+  .stat-item:last-child { border-right:none; }
+  .stat-num { font-family:'Montserrat',sans-serif; font-size:36px; font-weight:900; color:var(--gold); }
+  .stat-label { font-size:13px; color:var(--gray); margin-top:6px; }
+
+  /* Features grid */
+  .features-section { padding:80px 40px; max-width:1100px; margin:0 auto; }
+  .features-section h2 { font-size:36px; font-weight:800; text-align:center; margin-bottom:16px; }
+  .section-sub { text-align:center; color:var(--gray); margin-bottom:56px; font-size:16px; }
+  .features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .feature-card {
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:18px; padding:28px;
+    transition:all .25s; cursor:default;
+  }
+  .feature-card:hover { border-color:rgba(212,175,55,0.5); transform:translateY(-3px); background:rgba(59,45,143,0.28); }
+  .feature-icon { font-size:32px; margin-bottom:16px; }
+  .feature-card h3 { font-size:17px; font-weight:700; margin-bottom:10px; }
+  .feature-card p { font-size:14px; color:var(--gray); line-height:1.6; }
+
+  /* ── ORGANIZER SUITE ── */
+  .page-header { padding:48px 40px 32px; max-width:1200px; margin:0 auto; }
+  .page-header h1 { font-size:40px; font-weight:900; margin-bottom:10px; }
+  .page-header p { font-size:16px; color:var(--gray); }
+  .page-header .breadcrumb { font-size:13px; color:var(--gray); margin-bottom:16px; }
+  .page-header .breadcrumb span { color:var(--gold); }
+
+  .dashboard-layout { display:grid; grid-template-columns:240px 1fr; gap:0; max-width:1200px; margin:0 auto; padding:0 40px 60px; min-height:600px; }
+  .sidebar {
+    background:rgba(26,15,79,0.5); border:1px solid var(--card-border);
+    border-radius:16px 0 0 16px; padding:24px 16px;
+  }
+  .sidebar-section-label { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gray); margin:16px 0 8px 8px; }
+  .sidebar-item {
+    display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px;
+    font-size:13px; font-weight:500; color:rgba(255,255,255,0.65); cursor:pointer; transition:all .2s; margin-bottom:2px;
+  }
+  .sidebar-item:hover { background:rgba(212,175,55,0.08); color:var(--white); }
+  .sidebar-item.active { background:rgba(212,175,55,0.12); color:var(--gold); }
+  .sidebar-item .badge { margin-left:auto; background:var(--gold); color:var(--deep-purple-dark); font-size:10px; font-weight:700; padding:2px 7px; border-radius:100px; }
+
+  .main-panel { background:rgba(13,8,38,0.4); border:1px solid var(--card-border); border-left:none; border-radius:0 16px 16px 0; padding:28px; }
+
+  .metrics-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .metric-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:20px; }
+  .metric-label { font-size:12px; color:var(--gray); margin-bottom:8px; text-transform:uppercase; letter-spacing:.5px; }
+  .metric-val { font-family:'Montserrat',sans-serif; font-size:28px; font-weight:800; color:var(--white); }
+  .metric-val.gold { color:var(--gold); }
+  .metric-val.green { color:var(--success); }
+  .metric-change { font-size:12px; margin-top:6px; }
+  .metric-change.up { color:var(--success); }
+  .metric-change.down { color:var(--danger); }
+
+  .section-title { font-size:17px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; }
+  .section-title .action-btn { font-size:12px; font-weight:600; color:var(--gold); cursor:pointer; background:none; border:1px solid rgba(212,175,55,0.3); border-radius:8px; padding:5px 12px; }
+
+  /* Payment table */
+  .data-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .data-table th { text-align:left; padding:10px 14px; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--gray); border-bottom:1px solid rgba(255,255,255,0.07); }
+  .data-table td { padding:12px 14px; border-bottom:1px solid rgba(255,255,255,0.04); }
+  .data-table tr:hover td { background:rgba(212,175,55,0.03); }
+  .status-pill { display:inline-block; padding:3px 10px; border-radius:100px; font-size:11px; font-weight:600; }
+  .status-pill.paid { background:rgba(34,197,94,0.15); color:var(--success); }
+  .status-pill.pending { background:rgba(245,158,11,0.15); color:var(--warning); }
+  .status-pill.failed { background:rgba(239,68,68,0.15); color:var(--danger); }
+
+  /* Matrix grid */
+  .matrix-section { margin-top:28px; }
+  .matrix-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:12px; }
+  .matrix-cell {
+    aspect-ratio:1; border-radius:8px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; font-size:10px; font-weight:600;
+    cursor:pointer; transition:all .2s; padding:6px;
+  }
+  .matrix-cell .country { font-size:16px; margin-bottom:2px; }
+  .matrix-cell.available { background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.25); color:var(--success); }
+  .matrix-cell.partial { background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.25); color:var(--warning); }
+  .matrix-cell.full { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); color:var(--danger); }
+
+  /* Ad interface */
+  .ad-section { margin-top:28px; }
+  .ad-packages { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:14px; }
+  .ad-pkg {
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:22px;
+    transition:all .2s; cursor:pointer; position:relative; overflow:hidden;
+  }
+  .ad-pkg.featured { border-color:rgba(212,175,55,0.5); }
+  .ad-pkg.featured::before { content:'POPULAR'; position:absolute; top:12px; right:-22px; background:var(--gold); color:var(--deep-purple-dark); font-size:9px; font-weight:800; padding:3px 30px; transform:rotate(45deg); }
+  .ad-pkg:hover { transform:translateY(-2px); border-color:rgba(212,175,55,0.4); }
+  .ad-pkg-name { font-family:'Montserrat',sans-serif; font-weight:700; margin-bottom:6px; }
+  .ad-pkg-price { font-size:28px; font-weight:900; font-family:'Montserrat',sans-serif; color:var(--gold); }
+  .ad-pkg-price span { font-size:13px; font-weight:400; color:var(--gray); }
+  .ad-pkg-feature { font-size:12px; color:var(--gray); margin-top:12px; line-height:1.8; }
+
+  /* ── DELEGATE VAULT ── */
+  .vault-layout { max-width:1100px; margin:0 auto; padding:0 40px 60px; display:grid; grid-template-columns:300px 1fr; gap:24px; }
+  .vault-sidebar { display:flex; flex-direction:column; gap:16px; }
+  .profile-card {
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:20px; overflow:hidden;
+  }
+  .profile-banner { height:80px; background:linear-gradient(135deg,var(--indigo),var(--deep-purple)); }
+  .profile-body { padding:0 20px 24px; }
+  .profile-avatar {
+    width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,var(--gold),var(--indigo-light));
+    border:3px solid var(--deep-purple-dark); margin-top:-36px; margin-bottom:12px;
+    display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800;
+    font-family:'Montserrat',sans-serif; color:var(--deep-purple-dark);
+  }
+  .profile-name { font-size:18px; font-weight:800; margin-bottom:4px; }
+  .profile-title { font-size:13px; color:var(--gold); margin-bottom:8px; }
+  .profile-meta { font-size:12px; color:var(--gray); line-height:1.8; }
+  .profile-stats { display:flex; gap:0; border-top:1px solid var(--card-border); margin-top:16px; }
+  .pstat { flex:1; text-align:center; padding:14px 0; border-right:1px solid var(--card-border); }
+  .pstat:last-child { border-right:none; }
+  .pstat-num { font-family:'Montserrat',sans-serif; font-size:22px; font-weight:800; color:var(--gold); }
+  .pstat-label { font-size:10px; color:var(--gray); margin-top:4px; }
+
+  .skills-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px; padding:20px; }
+  .skills-card h4 { font-size:14px; font-weight:700; margin-bottom:14px; }
+  .skill-tag { display:inline-block; margin:4px; padding:5px 12px; border-radius:100px; font-size:12px; font-weight:500; background:rgba(59,45,143,0.4); border:1px solid rgba(212,175,55,0.2); color:rgba(255,255,255,0.8); }
+
+  .cv-export-btn {
+    width:100%; padding:14px; border-radius:12px; background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+    color:var(--deep-purple-dark); font-family:'Montserrat',sans-serif; font-weight:800; font-size:14px;
+    border:none; cursor:pointer; transition:all .25s; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .cv-export-btn:hover { box-shadow:0 6px 30px rgba(212,175,55,0.4); transform:translateY(-1px); }
+
+  .vault-main { display:flex; flex-direction:column; gap:20px; }
+  .vault-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:18px; padding:24px; }
+  .vault-card h3 { font-size:16px; font-weight:700; margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+  .vault-card h3 .icon { font-size:18px; }
+
+  .conf-entry { display:flex; gap:16px; margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.06); }
+  .conf-entry:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+  .conf-logo { width:48px; height:48px; border-radius:10px; background:linear-gradient(135deg,var(--indigo),var(--indigo-dark)); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .conf-info { flex:1; }
+  .conf-name { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .conf-role { font-size:13px; color:var(--gold); margin-bottom:4px; }
+  .conf-meta { font-size:12px; color:var(--gray); }
+  .award-badge { display:inline-flex; align-items:center; gap:5px; margin-top:8px; background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.3); color:var(--gold); font-size:11px; font-weight:600; padding:3px 10px; border-radius:100px; }
+
+  .activity-item { display:flex; gap:12px; margin-bottom:14px; align-items:flex-start; }
+  .activity-dot { width:10px; height:10px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+  .activity-text { font-size:13px; line-height:1.5; }
+  .activity-time { font-size:11px; color:var(--gray); margin-top:3px; }
+
+  /* ── AI ALLOTMENT ── */
+  .ai-page { max-width:1100px; margin:0 auto; padding:0 40px 60px; }
+  .ai-hero { text-align:center; padding:40px 0 60px; }
+  .ai-hero h2 { font-size:40px; font-weight:900; margin-bottom:16px; }
+  .ai-hero p { font-size:17px; color:var(--gray); max-width:600px; margin:0 auto; line-height:1.7; }
+
+  .flow-diagram { display:flex; align-items:center; justify-content:center; gap:0; margin:0 auto 60px; max-width:900px; }
+  .flow-node {
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:16px;
+    padding:20px 24px; text-align:center; min-width:140px; flex:1;
+  }
+  .flow-node .fn-icon { font-size:28px; margin-bottom:10px; }
+  .flow-node .fn-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--gold); margin-bottom:6px; }
+  .flow-node .fn-desc { font-size:12px; color:var(--gray); line-height:1.5; }
+  .flow-arrow { font-size:22px; color:var(--gold); padding:0 8px; flex-shrink:0; }
+
+  .ai-logic { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:40px; }
+  .logic-card { background:var(--card-bg); border:1px solid var(--card-border); border-radius:18px; padding:28px; }
+  .logic-card h3 { font-size:17px; font-weight:700; margin-bottom:18px; }
+  .logic-factor { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .logic-factor-label { font-size:13px; display:flex; align-items:center; gap:8px; }
+  .logic-factor-label .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .progress-bar { height:6px; border-radius:100px; background:rgba(255,255,255,0.08); overflow:hidden; width:140px; }
+  .progress-fill { height:100%; border-radius:100px; background:linear-gradient(90deg,var(--gold),var(--indigo-light)); }
+  .weight-pct { font-size:12px; color:var(--gold); font-weight:700; width:36px; text-align:right; }
+
+  .suggestion-card { background:linear-gradient(135deg,rgba(59,45,143,0.3),rgba(26,15,79,0.4)); border:1px solid rgba(212,175,55,0.3); border-radius:18px; padding:28px; }
+  .suggestion-card h3 { font-size:17px; font-weight:700; margin-bottom:20px; }
+  .suggestion-row { display:flex; gap:16px; margin-bottom:14px; }
+  .suggestion-item { flex:1; background:rgba(13,8,38,0.4); border:1px solid var(--card-border); border-radius:12px; padding:16px; }
+  .suggestion-rank { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--gray); margin-bottom:8px; }
+  .suggestion-value { font-size:15px; font-weight:700; color:var(--white); margin-bottom:4px; }
+  .suggestion-confidence { font-size:12px; color:var(--gold); }
+  .confidence-bar { height:4px; border-radius:100px; background:rgba(255,255,255,0.08); overflow:hidden; margin-top:8px; }
+  .confidence-fill { height:100%; border-radius:100px; }
+
+  /* ── MARKETPLACE ── */
+  .mkt-page { max-width:1100px; margin:0 auto; padding:0 40px 60px; }
+  .mkt-hero { text-align:center; padding:40px 0 50px; }
+  .mkt-hero h2 { font-size:40px; font-weight:900; margin-bottom:16px; }
+  .mkt-hero p { font-size:17px; color:var(--gray); max-width:600px; margin:0 auto; line-height:1.7; }
+
+  .featured-muns { margin-bottom:48px; }
+  .featured-muns h3 { font-size:20px; font-weight:700; margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+  .featured-label { background:var(--gold); color:var(--deep-purple-dark); font-size:10px; font-weight:800; letter-spacing:1px; padding:3px 10px; border-radius:100px; text-transform:uppercase; }
+  .mun-featured-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .mun-card {
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:20px; overflow:hidden; transition:all .25s; cursor:pointer;
+  }
+  .mun-card:hover { transform:translateY(-3px); border-color:rgba(212,175,55,0.5); box-shadow:0 8px 40px rgba(59,45,143,0.4); }
+  .mun-card-banner { height:100px; position:relative; display:flex; align-items:center; justify-content:center; }
+  .mun-card-banner.b1 { background:linear-gradient(135deg,#1a0f4f,#3b2d8f); }
+  .mun-card-banner.b2 { background:linear-gradient(135deg,#0f2d4f,#1a4f3b); }
+  .mun-card-banner.b3 { background:linear-gradient(135deg,#4f1a1a,#2d0f3b); }
+  .mun-card-banner.b4 { background:linear-gradient(135deg,#1a3b1a,#0f1a4f); }
+  .mun-card-banner-text { font-family:'Montserrat',sans-serif; font-size:22px; font-weight:900; color:rgba(255,255,255,0.9); letter-spacing:2px; }
+  .sponsored-tag { position:absolute; top:10px; right:10px; background:var(--gold); color:var(--deep-purple-dark); font-size:10px; font-weight:800; padding:3px 10px; border-radius:100px; text-transform:uppercase; letter-spacing:.5px; }
+  .mun-card-body { padding:20px; }
+  .mun-card-name { font-size:17px; font-weight:700; margin-bottom:6px; }
+  .mun-card-meta { font-size:13px; color:var(--gray); margin-bottom:14px; line-height:1.6; }
+  .mun-card-tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .mun-tag { padding:4px 12px; border-radius:100px; font-size:11px; font-weight:600; background:rgba(59,45,143,0.4); border:1px solid rgba(212,175,55,0.2); color:rgba(255,255,255,0.8); }
+  .mun-card-footer { display:flex; align-items:center; justify-content:space-between; }
+  .mun-price { font-family:'Montserrat',sans-serif; font-weight:700; color:var(--gold); }
+  .mun-register-btn { padding:8px 20px; border-radius:8px; background:linear-gradient(135deg,var(--gold),var(--gold-dark)); color:var(--deep-purple-dark); font-family:'Montserrat',sans-serif; font-weight:700; font-size:12px; border:none; cursor:pointer; }
+
+  .standard-list { margin-top:32px; }
+  .standard-list h3 { font-size:20px; font-weight:700; margin-bottom:20px; }
+  .mun-list-item {
+    display:flex; align-items:center; gap:16px; padding:16px 20px;
+    background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; margin-bottom:10px;
+    cursor:pointer; transition:all .2s;
+  }
+  .mun-list-item:hover { border-color:rgba(212,175,55,0.35); background:rgba(59,45,143,0.25); }
+  .mun-list-icon { width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,var(--indigo),var(--deep-purple)); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .mun-list-info { flex:1; }
+  .mun-list-name { font-weight:700; font-size:14px; margin-bottom:4px; }
+  .mun-list-meta { font-size:12px; color:var(--gray); }
+  .mun-list-right { text-align:right; }
+  .mun-list-price { font-family:'Montserrat',sans-serif; font-weight:700; color:var(--gold); font-size:15px; }
+  .mun-list-spots { font-size:11px; color:var(--gray); margin-top:3px; }
+
+  /* ── FOOTER ── */
+  footer { background:var(--deep-purple); border-top:1px solid var(--card-border); padding:60px 40px 32px; }
+  .footer-inner { max-width:1100px; margin:0 auto; }
+  .footer-top { display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:40px; margin-bottom:48px; }
+  .footer-brand p { font-size:14px; color:var(--gray); line-height:1.7; margin:14px 0 20px; max-width:280px; }
+  .footer-col h4 { font-size:13px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
+  .footer-col a { display:block; font-size:14px; color:var(--gray); margin-bottom:8px; text-decoration:none; transition:color .2s; cursor:pointer; }
+  .footer-col a:hover { color:var(--white); }
+  .footer-bottom { border-top:1px solid var(--card-border); padding-top:24px; display:flex; align-items:center; justify-content:space-between; }
+  .footer-copy { font-size:13px; color:var(--gray); }
+  .footer-tagline { font-family:'Montserrat',sans-serif; font-size:13px; color:var(--gold); font-weight:700; }
+
+  /* ── UTILS ── */
+  .gold-text { color:var(--gold); }
+  .section-divider { height:1px; background:linear-gradient(90deg,transparent,var(--card-border),transparent); margin:40px auto; max-width:1100px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <img class="nav-logo-img" src="delvora_logo.png" alt="Delvora Logo" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
+    <div style="display:none;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#D4AF37,#5040B0);align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:900;font-size:16px;color:#fff;">D</div>
+    <div class="nav-logo-text">Del<span>vora</span></div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" id="nl-home" onclick="showPage('home')">Home</button>
+    <button class="nav-link" id="nl-organizer" onclick="showPage('organizer')">Organizer Suite</button>
+    <button class="nav-link" id="nl-vault" onclick="showPage('vault')">Delegate Vault</button>
+    <button class="nav-link" id="nl-ai" onclick="showPage('ai')">AI Engine</button>
+    <button class="nav-link" id="nl-marketplace" onclick="showPage('marketplace')">Marketplace</button>
+  </div>
+  <div class="nav-ctas">
+    <button class="btn-ghost" onclick="showPage('vault')">Build Your CV</button>
+    <button class="btn-primary" onclick="showPage('organizer')">Register Conference</button>
+  </div>
+</nav>
+
+<!-- LIVE CIRCUIT TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-label">⚡ Live Circuit</div>
+  <div style="flex:1;overflow:hidden;">
+    <div class="ticker-track">
+      <div class="ticker-item"><span>📍 DULMUN 2026</span>Delhi — Aug 14–16 · 280 delegates registered · 12 spots left</div>
+      <div class="ticker-item"><span>📍 PUMUN IV</span>Pune — Sep 2–4 · Registration Open · 3 committees</div>
+      <div class="ticker-item"><span>📍 BLRMUN 2026</span>Bengaluru — Sep 20–22 · Early Bird closes in 3 days</div>
+      <div class="ticker-item"><span>📍 CHMUN</span>Chennai — Oct 5–7 · AI allotment enabled · 450 seats</div>
+      <div class="ticker-item"><span>📍 HYDMUN V</span>Hyderabad — Oct 18–20 · Featured Conference · 320 seats</div>
+      <div class="ticker-item"><span>📍 MUMUN 2026</span>Mumbai — Nov 1–3 · 500 delegate capacity · Now Open</div>
+      <div class="ticker-item"><span>📍 DULMUN 2026</span>Delhi — Aug 14–16 · 280 delegates registered · 12 spots left</div>
+      <div class="ticker-item"><span>📍 PUMUN IV</span>Pune — Sep 2–4 · Registration Open · 3 committees</div>
+      <div class="ticker-item"><span>📍 BLRMUN 2026</span>Bengaluru — Sep 20–22 · Early Bird closes in 3 days</div>
+      <div class="ticker-item"><span>📍 CHMUN</span>Chennai — Oct 5–7 · AI allotment enabled · 450 seats</div>
+      <div class="ticker-item"><span>📍 HYDMUN V</span>Hyderabad — Oct 18–20 · Featured Conference · 320 seats</div>
+      <div class="ticker-item"><span>📍 MUMUN 2026</span>Mumbai — Nov 1–3 · 500 delegate capacity · Now Open</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ HOME PAGE ═══════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <img src="delvora_logo.png" alt="Delvora" style="width:100px;height:100px;object-fit:contain;margin-bottom:24px;filter:drop-shadow(0 0 24px rgba(212,175,55,0.4));" onerror="this.style.display='none'">
+      <div class="hero-badge"><div class="hero-badge-dot"></div>India's First MUN Automation Platform — Now in Beta</div>
+      <h1>
+        <span class="line1">The End of Manual MUN.</span>
+        <span class="line2">The Rise of Delvora.</span>
+      </h1>
+      <p>From registration chaos to seamless automation — Delvora replaces the Google Form, the Spreadsheet, and the midnight data-entry shift with a single intelligent platform built for India's MUN circuit.</p>
+      <div class="hero-ctas">
+        <button class="btn-hero-primary" onclick="showPage('organizer')">⚡ Register Your Conference</button>
+        <button class="btn-hero-secondary" onclick="showPage('vault')">🎓 Build Your Delegate CV</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE vs AFTER -->
+  <section class="transition-section">
+    <h2>From <span class="gold-text">Chaos</span> to <span class="gold-text">Clarity</span></h2>
+    <p class="sub">See exactly what Delvora replaces — and what it builds for you instead.</p>
+    <div class="compare-grid">
+      <div class="compare-card before">
+        <div class="compare-tag red">❌ Before Delvora</div>
+        <div class="compare-item"><div class="dot dot-red"></div><div>Google Forms with manual spreadsheet copy-paste at 2 AM</div></div>
+        <div class="compare-item"><div class="dot dot-red"></div><div>Chasing unpaid delegates via WhatsApp broadcast</div></div>
+        <div class="compare-item"><div class="dot dot-red"></div><div>Double allotments causing angry last-minute disputes</div></div>
+        <div class="compare-item"><div class="dot dot-red"></div><div>No record of past conferences or achievements</div></div>
+        <div class="compare-item"><div class="dot dot-red"></div><div>Zero discovery — delegates miss relevant conferences</div></div>
+      </div>
+      <div class="compare-arrow">→</div>
+      <div class="compare-card after">
+        <div class="compare-tag gold">✅ With Delvora</div>
+        <div class="compare-item"><div class="dot dot-gold"></div><div>Automated registration-to-assignment in under 60 seconds</div></div>
+        <div class="compare-item"><div class="dot dot-gold"></div><div>Payment-gated allotment — no pay, no slot, no exceptions</div></div>
+        <div class="compare-item"><div class="dot dot-gold"></div><div>AI engine handles Country Matrix with zero double-allotment</div></div>
+        <div class="compare-item"><div class="dot dot-gold"></div><div>Permanent Delegate Vault CV — every award, every conference</div></div>
+        <div class="compare-item"><div class="dot dot-gold"></div><div>Smart discovery — curated MUN feed based on your profile</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-row" style="margin:0 auto 40px;padding:0 40px;max-width:1100px;">
+    <div class="stat-item"><div class="stat-num" style="font-size:22px;padding-top:6px;">India-First</div><div class="stat-label">Built for the Indian MUN Circuit</div></div>
+    <div class="stat-item"><div class="stat-num">0 min</div><div class="stat-label">Avg. Allotment Time</div></div>
+    <div class="stat-item"><div class="stat-num">₹0</div><div class="stat-label">Manual Data Entry Required</div></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Payment-Verified Allotments</div></div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="features-section">
+    <h2>Everything the Circuit Needs</h2>
+    <p class="section-sub">Four pillars that power the Delvora ecosystem.</p>
+    <div class="features-grid">
+      <div class="feature-card" onclick="showPage('organizer')">
+        <div class="feature-icon">⚙️</div>
+        <h3>Organizer Suite</h3>
+        <p>Payment tracking, Country Matrix management, email automation, and a built-in advertising interface — all in one Secretariat dashboard.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('vault')">
+        <div class="feature-icon">🏛️</div>
+        <h3>Delegate Vault</h3>
+        <p>A permanent, auto-updated academic CV. Every conference attended, award won, and paper submitted — verifiable and exportable as a PDF.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('ai')">
+        <div class="feature-icon">🤖</div>
+        <h3>AI Allotment Engine</h3>
+        <p>Proprietary logic cross-references delegate experience, preferences, and expertise against live committee matrices for perfect pairings.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('marketplace')">
+        <div class="feature-icon">🏪</div>
+        <h3>Conference Marketplace</h3>
+        <p>Discover upcoming MUNs curated to your profile. Organizers can purchase Featured Listings to reach thousands of high-intent delegates.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Integrated Payments</h3>
+        <p>Stripe and Razorpay built directly into the registration flow. No external links, no payment confusion — funds reconciled instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h3>Delegate Community</h3>
+        <p>A discussion forum and Delegate Search to find Double Delegation partners, mentors, and fellow MUNers across India's conference circuit.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM SECTION -->
+  <section style="padding:80px 40px;max-width:1100px;margin:0 auto;">
+    <h2 style="font-size:36px;font-weight:900;text-align:center;margin-bottom:12px;">The Team Behind <span class="gold-text">Delvora</span></h2>
+    <p style="text-align:center;color:var(--gray);font-size:16px;margin-bottom:50px;">A small, focused team building something big for India's MUN community.</p>
+    <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;">
+      <!-- CEO -->
+      <div style="background:var(--card-bg);border:1px solid rgba(212,175,55,0.35);border-radius:20px;padding:32px 28px;text-align:center;min-width:180px;max-width:200px;flex:1;">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;color:var(--deep-purple-dark);margin:0 auto 14px;">S</div>
+        <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;margin-bottom:6px;">Subinay</div>
+        <div style="font-size:12px;color:var(--gold);font-weight:600;letter-spacing:.5px;">CEO &amp; Founder</div>
+      </div>
+      <!-- Team -->
+      <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:20px;padding:32px 28px;text-align:center;min-width:160px;max-width:180px;flex:1;">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--indigo-light),var(--indigo-dark));display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;color:#fff;margin:0 auto 14px;">G</div>
+        <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;margin-bottom:6px;">Gaurang</div>
+        <div style="font-size:12px;color:var(--gray);font-weight:500;">Co-Founder</div>
+      </div>
+      <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:20px;padding:32px 28px;text-align:center;min-width:160px;max-width:180px;flex:1;">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#5040B0,#3B2D8F);display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;color:#fff;margin:0 auto 14px;">V</div>
+        <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;margin-bottom:6px;">Vnashika</div>
+        <div style="font-size:12px;color:var(--gray);font-weight:500;">Co-Founder</div>
+      </div>
+      <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:20px;padding:32px 28px;text-align:center;min-width:160px;max-width:180px;flex:1;">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#A88A1A,#D4AF37);display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;color:var(--deep-purple-dark);margin:0 auto 14px;">S</div>
+        <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;margin-bottom:6px;">Soha</div>
+        <div style="font-size:12px;color:var(--gray);font-weight:500;">Co-Founder</div>
+      </div>
+      <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:20px;padding:32px 28px;text-align:center;min-width:160px;max-width:180px;flex:1;">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#251C6B,#5040B0);display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-size:22px;font-weight:900;color:#fff;margin:0 auto 14px;">M</div>
+        <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;margin-bottom:6px;">Manvik</div>
+        <div style="font-size:12px;color:var(--gray);font-weight:500;">Co-Founder</div>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--gray);font-size:13px;margin-top:36px;">🇮🇳 Incorporated in India · Building for the Indian MUN community first.</p>
+  </section>
+
+  <!-- FOOTER CTA STRIP -->
+  <div style="background:linear-gradient(90deg,rgba(59,45,143,0.4),rgba(26,15,79,0.6));border-top:1px solid var(--card-border);border-bottom:1px solid var(--card-border);padding:60px 40px;text-align:center;margin-top:20px;">
+    <h2 style="font-size:34px;font-weight:900;margin-bottom:14px;">Ready to run your next MUN on Delvora?</h2>
+    <p style="color:var(--gray);font-size:16px;margin-bottom:32px;">Be among the first conferences in India to run fully automated registration, payment, and AI-powered allotment.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-hero-primary" onclick="showPage('organizer')">⚡ Register Your Conference — Free</button>
+      <button class="btn-hero-secondary" onclick="showPage('marketplace')">Browse Upcoming MUNs →</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="nav-logo" style="margin-bottom:12px;">
+            <img src="delvora_logo.png" alt="Delvora" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display='none'">
+            <div class="nav-logo-text">Del<span>vora</span></div>
+          </div>
+          <p>Automating the journey from registration to assignment — while building the professional network for India's next generation of MUN delegates and leaders.</p>
+          <div style="font-size:12px;color:var(--gold);font-style:italic;margin-bottom:16px;">"Sanity through Automation"</div>
+          <div style="font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Built in India 🇮🇳</div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a onclick="showPage('organizer')">Organizer Suite</a>
+          <a onclick="showPage('vault')">Delegate Vault</a>
+          <a onclick="showPage('ai')">AI Allotment</a>
+          <a onclick="showPage('marketplace')">Marketplace</a>
+        </div>
+        <div class="footer-col">
+          <h4>For Delegates</h4>
+          <a>Create Account</a>
+          <a>Find a MUN</a>
+          <a>Export CV</a>
+          <a>Community Forum</a>
+        </div>
+        <div class="footer-col">
+          <h4>The Team</h4>
+          <a style="color:var(--white);font-weight:600;">Subinay <span style="color:var(--gold);font-size:11px;font-weight:700;">CEO &amp; Founder</span></a>
+          <a>Gaurang</a>
+          <a>Vnashika</a>
+          <a>Soha</a>
+          <a>Manvik</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 Delvora Technologies Pvt. Ltd. · Made in India 🇮🇳</div>
+        <div class="footer-tagline">Phoenix · Globe · Laurel</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════ ORGANIZER SUITE ═══════════════════════════════════ -->
+<div class="page" id="page-organizer">
+  <div class="page-header">
+    <div class="breadcrumb">Platform → <span>Organizer Suite</span></div>
+    <h1>Organizer Suite <span style="font-size:18px;color:var(--gold);font-weight:600;">— Secretariat Dashboard</span></h1>
+    <p>Full control over registrations, payments, country matrix allotment, and conference advertising.</p>
+  </div>
+  <div class="dashboard-layout">
+    <div class="sidebar">
+      <div class="sidebar-section-label">Overview</div>
+      <div class="sidebar-item active">📊 Dashboard</div>
+      <div class="sidebar-item">📝 Registrations <span class="badge">14</span></div>
+      <div class="sidebar-section-label">Finance</div>
+      <div class="sidebar-item">💳 Payments <span class="badge">3</span></div>
+      <div class="sidebar-item">🧾 Invoices</div>
+      <div class="sidebar-section-label">Allotment</div>
+      <div class="sidebar-item">🗺️ Country Matrix</div>
+      <div class="sidebar-item">🤖 AI Allotment</div>
+      <div class="sidebar-item">📧 Notifications</div>
+      <div class="sidebar-section-label">Growth</div>
+      <div class="sidebar-item">📢 Buy Ad Space</div>
+      <div class="sidebar-item">📈 Analytics</div>
+      <div class="sidebar-section-label">Settings</div>
+      <div class="sidebar-item">⚙️ Conference Setup</div>
+      <div class="sidebar-item">👥 Team Access</div>
+    </div>
+    <div class="main-panel">
+      <!-- METRICS -->
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-label">Total Registrations</div>
+          <div class="metric-val">284</div>
+          <div class="metric-change up">↑ 24 this week</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Revenue Collected</div>
+          <div class="metric-val gold">₹2.84L</div>
+          <div class="metric-change up">↑ 18% vs target</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Allotments Made</div>
+          <div class="metric-val green">271</div>
+          <div class="metric-change up">99.8% accuracy</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Pending Payments</div>
+          <div class="metric-val" style="color:var(--warning)">13</div>
+          <div class="metric-change down">↓ 3 overdue</div>
+        </div>
+      </div>
+
+      <!-- PAYMENT TABLE -->
+      <div class="section-title">
+        Recent Registrations
+        <button class="action-btn">Export CSV</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Delegate</th><th>School / College</th><th>Committee</th><th>Amount</th><th>Status</th><th>Allotment</th></tr></thead>
+        <tbody>
+          <tr><td>Arjun Mehta</td><td>DPS RK Puram</td><td>UNSC</td><td>₹1,200</td><td><span class="status-pill paid">Paid</span></td><td>🇺🇸 USA</td></tr>
+          <tr><td>Priya Sharma</td><td>Amity International</td><td>DISEC</td><td>₹1,200</td><td><span class="status-pill paid">Paid</span></td><td>🇬🇧 UK</td></tr>
+          <tr><td>Karan Bose</td><td>Modern School</td><td>ECOSOC</td><td>₹1,200</td><td><span class="status-pill pending">Pending</span></td><td>— Awaiting</td></tr>
+          <tr><td>Rhea Nair</td><td>Welham Girls</td><td>UNSC</td><td>₹1,200</td><td><span class="status-pill paid">Paid</span></td><td>🇫🇷 France</td></tr>
+          <tr><td>Dev Kapoor</td><td>La Martiniere</td><td>UNHRC</td><td>₹1,200</td><td><span class="status-pill failed">Failed</span></td><td>— Retry</td></tr>
+          <tr><td>Ananya Roy</td><td>Seth Anandram</td><td>ICJ</td><td>₹1,200</td><td><span class="status-pill paid">Paid</span></td><td>🇧🇷 Brazil</td></tr>
+        </tbody>
+      </table>
+
+      <!-- COUNTRY MATRIX -->
+      <div class="matrix-section">
+        <div class="section-title">
+          Country Matrix — UNSC Committee
+          <button class="action-btn">Manage Matrix</button>
+        </div>
+        <div style="display:flex;gap:20px;margin-bottom:12px;font-size:12px;">
+          <span style="display:flex;align-items:center;gap:6px;color:var(--success)"><span style="width:10px;height:10px;border-radius:50%;background:var(--success);display:inline-block;"></span>Available</span>
+          <span style="display:flex;align-items:center;gap:6px;color:var(--warning)"><span style="width:10px;height:10px;border-radius:50%;background:var(--warning);display:inline-block;"></span>1 of 2 filled</span>
+          <span style="display:flex;align-items:center;gap:6px;color:var(--danger)"><span style="width:10px;height:10px;border-radius:50%;background:var(--danger);display:inline-block;"></span>Full</span>
+        </div>
+        <div class="matrix-grid">
+          <div class="matrix-cell full"><div class="country">🇺🇸</div>USA</div>
+          <div class="matrix-cell full"><div class="country">🇬🇧</div>UK</div>
+          <div class="matrix-cell full"><div class="country">🇫🇷</div>France</div>
+          <div class="matrix-cell partial"><div class="country">🇨🇳</div>China</div>
+          <div class="matrix-cell available"><div class="country">🇷🇺</div>Russia</div>
+          <div class="matrix-cell available"><div class="country">🇧🇷</div>Brazil</div>
+          <div class="matrix-cell partial"><div class="country">🇮🇳</div>India</div>
+          <div class="matrix-cell available"><div class="country">🇩🇪</div>Germany</div>
+          <div class="matrix-cell available"><div class="country">🇯🇵</div>Japan</div>
+          <div class="matrix-cell available"><div class="country">🇸🇦</div>KSA</div>
+          <div class="matrix-cell full"><div class="country">🇿🇦</div>S.Africa</div>
+          <div class="matrix-cell available"><div class="country">🇲🇽</div>Mexico</div>
+        </div>
+      </div>
+
+      <!-- AD PACKAGES -->
+      <div class="ad-section">
+        <div class="section-title">
+          Promote Your Conference — Buy Ad Space
+          <button class="action-btn">View Analytics</button>
+        </div>
+        <div class="ad-packages">
+          <div class="ad-pkg">
+            <div class="ad-pkg-name">Starter Listing</div>
+            <div class="ad-pkg-price">₹2,499 <span>/ conf</span></div>
+            <div class="ad-pkg-feature">
+              ✓ Standard listing on Marketplace<br>
+              ✓ 1 featured week<br>
+              ✓ Basic analytics dashboard
+            </div>
+          </div>
+          <div class="ad-pkg featured">
+            <div class="ad-pkg-name">🔥 Featured Slot</div>
+            <div class="ad-pkg-price">₹5,999 <span>/ conf</span></div>
+            <div class="ad-pkg-feature">
+              ✓ Top-of-feed placement<br>
+              ✓ Gold "Featured" badge<br>
+              ✓ Ticker bar inclusion<br>
+              ✓ Email blast to all registered delegates
+            </div>
+          </div>
+          <div class="ad-pkg">
+            <div class="ad-pkg-name">Premium Takeover</div>
+            <div class="ad-pkg-price">₹12,999 <span>/ conf</span></div>
+            <div class="ad-pkg-feature">
+              ✓ Hero banner on Home page<br>
+              ✓ Dedicated email campaign<br>
+              ✓ 30-day featured listing<br>
+              ✓ Priority allotment queue
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ DELEGATE VAULT ═══════════════════════════════════ -->
+<div class="page" id="page-vault">
+  <div class="page-header">
+    <div class="breadcrumb">Platform → <span>Delegate Vault</span></div>
+    <h1>Delegate Vault <span style="font-size:18px;color:var(--gold);font-weight:600;">— Your Permanent MUN Identity</span></h1>
+    <p>Every conference. Every award. Every country. All in one living, exportable profile.</p>
+  </div>
+  <div class="vault-layout">
+    <!-- SIDEBAR PROFILE -->
+    <div class="vault-sidebar">
+      <div class="profile-card">
+        <div class="profile-banner"></div>
+        <div class="profile-body">
+          <div class="profile-avatar">A</div>
+          <div class="profile-name">Arjun Mehta</div>
+          <div class="profile-title">🏆 Advanced Delegate · Level 4</div>
+          <div class="profile-meta">
+            📍 New Delhi, India<br>
+            🏫 DPS R.K. Puram, Grade XII<br>
+            📅 Active since Jan 2024
+          </div>
+          <div class="profile-stats">
+            <div class="pstat"><div class="pstat-num">14</div><div class="pstat-label">Conferences</div></div>
+            <div class="pstat"><div class="pstat-num">6</div><div class="pstat-label">Awards</div></div>
+            <div class="pstat"><div class="pstat-num">9</div><div class="pstat-label">Countries</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="skills-card">
+        <h4>Expertise Tags</h4>
+        <div class="skill-tag">Climate Policy</div>
+        <div class="skill-tag">International Law</div>
+        <div class="skill-tag">UNSC</div>
+        <div class="skill-tag">Crisis Comm.</div>
+        <div class="skill-tag">ECOSOC</div>
+        <div class="skill-tag">Position Papers</div>
+        <div class="skill-tag">Negotiation</div>
+      </div>
+
+      <button class="cv-export-btn">📄 Export Academic CV (PDF)</button>
+
+      <div class="skills-card">
+        <h4>Delegate Rank</h4>
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>Level Progress</span><span class="gold-text">Lvl 4 → 5</span></div>
+          <div class="progress-bar" style="width:100%;height:8px;"><div class="progress-fill" style="width:72%;"></div></div>
+          <div style="font-size:11px;color:var(--gray);margin-top:4px;">72% to Expert Delegate</div>
+        </div>
+        <div style="font-size:12px;color:var(--gray);line-height:1.8;">
+          🥇 Best Delegate × 2<br>
+          🥈 High Commendation × 3<br>
+          📜 Special Mention × 1
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN VAULT -->
+    <div class="vault-main">
+      <!-- CONFERENCE HISTORY -->
+      <div class="vault-card">
+        <h3><span class="icon">🏛️</span> Conference History <span style="font-size:13px;color:var(--gray);font-weight:400;margin-left:8px;">Auto-synced via Delvora</span></h3>
+        <div class="conf-entry">
+          <div class="conf-logo">🌐</div>
+          <div class="conf-info">
+            <div class="conf-name">DULMUN 2026 — Delhi University</div>
+            <div class="conf-role">UNSC · United States of America (P5)</div>
+            <div class="conf-meta">📅 March 14–16, 2026 · 320 delegates · Theme: Arctic Sovereignty</div>
+            <div class="award-badge">🏆 Best Delegate</div>
+          </div>
+        </div>
+        <div class="conf-entry">
+          <div class="conf-logo">🏫</div>
+          <div class="conf-info">
+            <div class="conf-name">BLRMUN IV — Christ University</div>
+            <div class="conf-role">UNHRC · Germany</div>
+            <div class="conf-meta">📅 Jan 20–22, 2026 · 480 delegates · Theme: Digital Rights</div>
+            <div class="award-badge">🥈 High Commendation</div>
+          </div>
+        </div>
+        <div class="conf-entry">
+          <div class="conf-logo">⚖️</div>
+          <div class="conf-info">
+            <div class="conf-name">CHMUN 2025 — SRM Chennai</div>
+            <div class="conf-role">ICJ · Applicant Nation (India)</div>
+            <div class="conf-meta">📅 Oct 8–10, 2025 · 250 delegates · Theme: South China Sea</div>
+            <div class="award-badge">📜 Verbal Mention</div>
+          </div>
+        </div>
+        <div class="conf-entry">
+          <div class="conf-logo">🌍</div>
+          <div class="conf-info">
+            <div class="conf-name">PUMUN III — Symbiosis Pune</div>
+            <div class="conf-role">DISEC · Russian Federation</div>
+            <div class="conf-meta">📅 Jul 12–14, 2025 · 380 delegates · Theme: Cyber Warfare Norms</div>
+            <div class="award-badge">🥇 Best Delegate</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY FEED -->
+      <div class="vault-card">
+        <h3><span class="icon">⚡</span> Recent Activity</h3>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--gold)"></div>
+          <div>
+            <div class="activity-text">Registered for <strong>HYDMUN V 2026</strong> — UNSC committee, India delegation</div>
+            <div class="activity-time">2 days ago · Payment confirmed via Razorpay</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--success)"></div>
+          <div>
+            <div class="activity-text">AI Allotment Engine suggested <strong>France (P5)</strong> for upcoming MUMUN — 94% confidence match</div>
+            <div class="activity-time">4 days ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--indigo-light)"></div>
+          <div>
+            <div class="activity-text">Uploaded Position Paper for <strong>DULMUN 2026</strong> — UNSC/Arctic Sovereignty</div>
+            <div class="activity-time">1 week ago</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--gold)"></div>
+          <div>
+            <div class="activity-text"><strong>🏆 Best Delegate</strong> award added to Vault from DULMUN 2026</div>
+            <div class="activity-time">2 weeks ago · Verified by organiser</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOUBLE DELEGATION SEARCH -->
+      <div class="vault-card" style="background:linear-gradient(135deg,rgba(59,45,143,0.25),rgba(26,15,79,0.35));">
+        <h3><span class="icon">🤝</span> Find a Double Delegation Partner</h3>
+        <p style="font-size:14px;color:var(--gray);margin-bottom:20px;">Search delegates with complementary expertise and availability for upcoming conferences.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <input type="text" placeholder="Search by conference, committee, or expertise…" style="flex:1;min-width:260px;padding:12px 16px;background:rgba(13,8,38,0.5);border:1px solid var(--card-border);border-radius:10px;color:var(--white);font-family:'Inter',sans-serif;font-size:14px;outline:none;">
+          <button style="padding:12px 24px;border-radius:10px;background:var(--indigo);border:1px solid rgba(212,175,55,0.3);color:var(--white);font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">Search Delegates</button>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <span class="mun-tag" style="cursor:pointer;">📍 Delhi-NCR</span>
+          <span class="mun-tag" style="cursor:pointer;">🎯 UNSC Experience</span>
+          <span class="mun-tag" style="cursor:pointer;">📅 HYDMUN V</span>
+          <span class="mun-tag" style="cursor:pointer;">🥇 Award Winner</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ AI ALLOTMENT ENGINE ═══════════════════════════════════ -->
+<div class="page" id="page-ai">
+  <div class="ai-page">
+    <div class="ai-hero">
+      <div class="hero-badge" style="margin-bottom:20px;"><div class="hero-badge-dot"></div>Proprietary Delvora Technology</div>
+      <h2>The AI <span class="gold-text">Allotment Engine</span></h2>
+      <p>A zero-conflict, zero-manual allotment system that reads your Delegate Vault and places you where you will thrive — and win.</p>
+    </div>
+
+    <!-- FLOW DIAGRAM -->
+    <div style="margin-bottom:48px;">
+      <div style="text-align:center;font-size:14px;color:var(--gray);margin-bottom:28px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;">How the Engine Works — End to End</div>
+      <div class="flow-diagram">
+        <div class="flow-node">
+          <div class="fn-icon">📝</div>
+          <div class="fn-label">Registration</div>
+          <div class="fn-desc">Delegate submits form + preferences</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-icon">💳</div>
+          <div class="fn-label">Payment Gate</div>
+          <div class="fn-desc">Stripe/Razorpay confirms payment</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node" style="border-color:rgba(212,175,55,0.5);background:rgba(212,175,55,0.08);">
+          <div class="fn-icon">🧠</div>
+          <div class="fn-label" style="color:var(--gold);">AI Analysis</div>
+          <div class="fn-desc">Vault CV scored against matrix</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-icon">🗺️</div>
+          <div class="fn-label">Matrix Check</div>
+          <div class="fn-desc">Live availability verified</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node" style="border-color:rgba(34,197,94,0.4);background:rgba(34,197,94,0.07);">
+          <div class="fn-icon">✅</div>
+          <div class="fn-label" style="color:var(--success);">Allotment</div>
+          <div class="fn-desc">Delegate notified instantly</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIC CARDS -->
+    <div class="ai-logic">
+      <div class="logic-card">
+        <h3>🧠 Scoring Factors — How the AI Weighs Your Profile</h3>
+        <div class="logic-factor">
+          <div class="logic-factor-label"><div class="dot" style="background:var(--gold)"></div>Committee Experience (past roles)</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+            <div class="weight-pct">30%</div>
+          </div>
+        </div>
+        <div class="logic-factor">
+          <div class="logic-factor-label"><div class="dot" style="background:var(--indigo-light)"></div>Country Preference Matching</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+            <div class="weight-pct">25%</div>
+          </div>
+        </div>
+        <div class="logic-factor">
+          <div class="logic-factor-label"><div class="dot" style="background:var(--success)"></div>Award History & Delegate Level</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+            <div class="weight-pct">20%</div>
+          </div>
+        </div>
+        <div class="logic-factor">
+          <div class="logic-factor-label"><div class="dot" style="background:var(--warning)"></div>Expertise Tags & Position Papers</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+            <div class="weight-pct">15%</div>
+          </div>
+        </div>
+        <div class="logic-factor">
+          <div class="logic-factor-label"><div class="dot" style="background:var(--danger)"></div>Conference-Specific Preferences</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="progress-bar"><div class="progress-fill" style="width:30%"></div></div>
+            <div class="weight-pct">10%</div>
+          </div>
+        </div>
+        <div style="margin-top:20px;padding:14px;background:rgba(212,175,55,0.05);border:1px solid rgba(212,175,55,0.15);border-radius:10px;font-size:13px;color:var(--gray);line-height:1.6;">
+          <strong style="color:var(--gold);">Zero-Conflict Guarantee:</strong> The matrix lock prevents any double-allotment. Once a slot is claimed post-payment, it is atomically removed from the pool.
+        </div>
+      </div>
+
+      <div class="logic-card">
+        <h3>🔗 Database Architecture — How Vault Feeds the Engine</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--gray);">
+          <div style="padding:14px;background:rgba(59,45,143,0.25);border-radius:10px;border-left:3px solid var(--gold);">
+            <strong style="color:var(--white);">delegates</strong> table → stores profile, level, expertise_tags[]
+          </div>
+          <div style="text-align:center;color:var(--gold);font-size:18px;">↓ joins on delegate_id</div>
+          <div style="padding:14px;background:rgba(59,45,143,0.25);border-radius:10px;border-left:3px solid var(--indigo-light);">
+            <strong style="color:var(--white);">conference_history</strong> → committees[], countries[], awards[]
+          </div>
+          <div style="text-align:center;color:var(--gold);font-size:18px;">↓ scored by AI engine</div>
+          <div style="padding:14px;background:rgba(59,45,143,0.25);border-radius:10px;border-left:3px solid var(--success);">
+            <strong style="color:var(--white);">allotment_matrix</strong> → conference_id, committee, country, delegate_id, locked_at
+          </div>
+          <div style="text-align:center;color:var(--gold);font-size:18px;">↓ triggers on payment_confirmed</div>
+          <div style="padding:14px;background:rgba(34,197,94,0.08);border-radius:10px;border-left:3px solid var(--success);">
+            <strong style="color:var(--success);">Webhook → Notification</strong> sent to delegate + Vault updated
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI SUGGESTION DEMO -->
+    <div class="suggestion-card">
+      <h3>🎯 Live Allotment Preview — Arjun Mehta · HYDMUN V 2026</h3>
+      <p style="font-size:13px;color:var(--gray);margin-bottom:22px;">AI-generated suggestions based on Vault analysis. Confidence scores reflect profile–committee alignment.</p>
+      <div class="suggestion-row">
+        <div class="suggestion-item" style="border-color:rgba(212,175,55,0.4);">
+          <div class="suggestion-rank">🥇 Top Recommendation</div>
+          <div class="suggestion-value">UNSC · France (P5)</div>
+          <div class="suggestion-confidence">94% confidence match</div>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:94%;background:linear-gradient(90deg,var(--gold),var(--gold-light));"></div></div>
+        </div>
+        <div class="suggestion-item">
+          <div class="suggestion-rank">🥈 2nd Choice</div>
+          <div class="suggestion-value">UNHRC · Germany</div>
+          <div class="suggestion-confidence">81% confidence match</div>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:81%;background:linear-gradient(90deg,var(--indigo-light),var(--indigo));"></div></div>
+        </div>
+        <div class="suggestion-item">
+          <div class="suggestion-rank">🥉 3rd Choice</div>
+          <div class="suggestion-value">DISEC · India</div>
+          <div class="suggestion-confidence">73% confidence match</div>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:73%;background:linear-gradient(90deg,var(--success),#16a34a);"></div></div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--gray);margin-top:8px;">
+        💡 Reasoning: 2 prior UNSC assignments, Best Delegate as USA, strong performance in P5 debate dynamics. France slot available. High alignment score.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ MARKETPLACE ═══════════════════════════════════ -->
+<div class="page" id="page-marketplace">
+  <div class="mkt-page">
+    <div class="mkt-hero">
+      <h2>Conference <span class="gold-text">Marketplace</span></h2>
+      <p>Discover MUNs curated to your experience level and committee expertise. Organizers — get your conference in front of 2,400+ delegates.</p>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div style="display:flex;gap:12px;margin-bottom:44px;flex-wrap:wrap;">
+      <input type="text" placeholder="🔍  Search by city, committee, or conference name…" style="flex:1;min-width:280px;padding:14px 20px;background:rgba(26,15,79,0.5);border:1px solid var(--card-border);border-radius:12px;color:var(--white);font-family:'Inter',sans-serif;font-size:14px;outline:none;">
+      <select style="padding:14px 20px;background:rgba(26,15,79,0.5);border:1px solid var(--card-border);border-radius:12px;color:var(--white);font-family:'Inter',sans-serif;font-size:14px;outline:none;">
+        <option>All Cities</option><option>Delhi</option><option>Mumbai</option><option>Bangalore</option>
+      </select>
+      <select style="padding:14px 20px;background:rgba(26,15,79,0.5);border:1px solid var(--card-border);border-radius:12px;color:var(--white);font-family:'Inter',sans-serif;font-size:14px;outline:none;">
+        <option>All Levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+      </select>
+      <button style="padding:14px 28px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:var(--deep-purple-dark);font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;border:none;cursor:pointer;">Search</button>
+    </div>
+
+    <!-- FEATURED MUNs -->
+    <div class="featured-muns">
+      <h3>Featured Conferences <span class="featured-label">Sponsored</span></h3>
+      <div class="mun-featured-grid">
+        <div class="mun-card">
+          <div class="mun-card-banner b1">
+            <span class="mun-card-banner-text">DULMUN 2026</span>
+            <span class="sponsored-tag">⭐ Featured</span>
+          </div>
+          <div class="mun-card-body">
+            <div class="mun-card-name">Delhi University Large-Scale MUN 2026</div>
+            <div class="mun-card-meta">📍 New Delhi · 📅 Aug 14–16, 2026 · 🏛️ 6 Committees · 500 delegate capacity</div>
+            <div class="mun-card-tags">
+              <span class="mun-tag">UNSC</span>
+              <span class="mun-tag">DISEC</span>
+              <span class="mun-tag">ECOSOC</span>
+              <span class="mun-tag">Advanced</span>
+              <span class="mun-tag">AI Allotment ✓</span>
+            </div>
+            <div class="mun-card-footer">
+              <div class="mun-price">₹1,200 <span style="font-size:12px;color:var(--gray);font-weight:400;">/ delegate</span></div>
+              <button class="mun-register-btn" onclick="showPage('organizer')">Register Now →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mun-card">
+          <div class="mun-card-banner b2">
+            <span class="mun-card-banner-text">HYDMUN V</span>
+            <span class="sponsored-tag">⭐ Featured</span>
+          </div>
+          <div class="mun-card-body">
+            <div class="mun-card-name">Hyderabad International MUN V</div>
+            <div class="mun-card-meta">📍 Hyderabad · 📅 Oct 18–20, 2026 · 🏛️ 4 Committees · 320 seats</div>
+            <div class="mun-card-tags">
+              <span class="mun-tag">UNHRC</span>
+              <span class="mun-tag">ICJ</span>
+              <span class="mun-tag">Crisis</span>
+              <span class="mun-tag">All Levels</span>
+              <span class="mun-tag">AI Allotment ✓</span>
+            </div>
+            <div class="mun-card-footer">
+              <div class="mun-price">₹999 <span style="font-size:12px;color:var(--gray);font-weight:400;">/ delegate</span></div>
+              <button class="mun-register-btn">Register Now →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STANDARD LISTINGS -->
+    <div class="standard-list">
+      <h3>All Upcoming Conferences</h3>
+      <div class="mun-list-item">
+        <div class="mun-list-icon">🌐</div>
+        <div class="mun-list-info">
+          <div class="mun-list-name">PUMUN IV — Symbiosis International University</div>
+          <div class="mun-list-meta">📍 Pune · Sep 2–4, 2026 · UNSC, DISEC, ECOSOC · 3 committees · Beginner–Advanced</div>
+        </div>
+        <div class="mun-list-right">
+          <div class="mun-list-price">₹850</div>
+          <div class="mun-list-spots">80 spots left</div>
+        </div>
+        <button class="mun-register-btn" style="margin-left:16px;">Register</button>
+      </div>
+      <div class="mun-list-item">
+        <div class="mun-list-icon">🏫</div>
+        <div class="mun-list-info">
+          <div class="mun-list-name">BLRMUN 2026 — Christ University, Bengaluru</div>
+          <div class="mun-list-meta">📍 Bengaluru · Sep 20–22, 2026 · UNHRC, SOCHUM, SPECPOL · Early Bird open</div>
+        </div>
+        <div class="mun-list-right">
+          <div class="mun-list-price">₹1,100</div>
+          <div class="mun-list-spots">120 spots left</div>
+        </div>
+        <button class="mun-register-btn" style="margin-left:16px;">Register</button>
+      </div>
+      <div class="mun-list-item">
+        <div class="mun-list-icon">⚖️</div>
+        <div class="mun-list-info">
+          <div class="mun-list-name">CHMUN 2026 — SRM Institute, Chennai</div>
+          <div class="mun-list-meta">📍 Chennai · Oct 5–7, 2026 · ICJ, UNSC, INTERPOL · AI Allotment enabled</div>
+        </div>
+        <div class="mun-list-right">
+          <div class="mun-list-price">₹950</div>
+          <div class="mun-list-spots">200 spots left</div>
+        </div>
+        <button class="mun-register-btn" style="margin-left:16px;">Register</button>
+      </div>
+      <div class="mun-list-item">
+        <div class="mun-list-icon">🌍</div>
+        <div class="mun-list-info">
+          <div class="mun-list-name">MUMUN 2026 — Mithibai College, Mumbai</div>
+          <div class="mun-list-meta">📍 Mumbai · Nov 1–3, 2026 · UNSC, ECOSOC, WHO, DISEC · Flagship annual conference</div>
+        </div>
+        <div class="mun-list-right">
+          <div class="mun-list-price">₹1,400</div>
+          <div class="mun-list-spots">280 spots left</div>
+        </div>
+        <button class="mun-register-btn" style="margin-left:16px;">Register</button>
+      </div>
+
+      <!-- ADVERTISE STRIP -->
+      <div style="margin-top:32px;padding:28px 32px;background:linear-gradient(135deg,rgba(59,45,143,0.3),rgba(26,15,79,0.4));border:1px solid rgba(212,175,55,0.3);border-radius:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
+        <div>
+          <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:18px;margin-bottom:6px;">Running a MUN? Get in front of India's delegate community.</div>
+          <div style="font-size:14px;color:var(--gray);">Featured listings start at ₹2,499. Email blasts, ticker placement, and homepage banners available.</div>
+        </div>
+        <button class="btn-hero-primary" onclick="showPage('organizer')">Buy Ad Space →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('nl-' + id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
